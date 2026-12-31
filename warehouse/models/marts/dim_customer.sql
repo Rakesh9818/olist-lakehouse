@@ -1,0 +1,10 @@
+select
+    c.customer_id,
+    c.customer_unique_id,
+    c.zip_prefix,
+    c.city,
+    c.state,
+    g.lat,
+    g.lng
+from {{ ref('stg_customers') }} c
+left join {{ ref('stg_geolocation') }} g on g.zip_prefix = c.zip_prefix

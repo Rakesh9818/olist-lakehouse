@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: One row per order. Incremental by ingest day.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_customer'), field: customer_id}
+      - name: date_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: [delivered, shipped, canceled, unavailable, invoiced, processing, created, approved]
+
+  - name: fct_order_items
+    description: One row per order item, linked to the seller version valid at purchase time.
+    columns:
+      - name: order_item_key
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - relationships: {to: ref('fct_orders'), field: order_id}
+      - name: product_id
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_product'), field: product_id}
+      - name: seller_key
+        description: Points to the SCD Type 2 seller version. Null would mean no version covered the purchase date.
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_seller'), field: seller_key}
+
+  - name: fct_reviews
+    columns:
+      - name: review_key
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - relationships: {to: ref('fct_orders'), field: order_id}
+      - name: review_score
+        tests:
+          - accepted_values:
+              values: [1, 2, 3, 4, 5]
+              quote: false
+
+  - name: dim_customer
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+
+  - name: dim_product
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: dim_seller
+    description: SCD Type 2 seller dimension. One row per seller version.
+    columns:
+      - name: seller_key
+        tests: [unique, not_null]
+
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests: [unique, not_null]

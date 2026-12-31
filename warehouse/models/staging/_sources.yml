@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: silver
+    description: Clean Parquet tables written by the Spark Silver job.
+    meta:
+      external_location: "{{ env_var('LAKE_DIR', '../data/lake') }}/silver/{name}/*.parquet"
+    tables:
+      - name: orders
+      - name: order_items
+      - name: payments
+      - name: reviews
+      - name: customers
+      - name: sellers
+      - name: products
+      - name: geolocation

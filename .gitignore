@@ -1,0 +1,15 @@
+data/*
+!data/.gitkeep
+ci_data/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+warehouse/target/
+warehouse/logs/
+warehouse/.user.yml
+logs/
+spark-warehouse/
+metastore_db/
+derby.log

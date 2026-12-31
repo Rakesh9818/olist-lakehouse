@@ -1,0 +1,6 @@
+line-length = 120
+[lint]
+select = ["E", "F", "I", "B"]
+[lint.isort]
+known-third-party = ["airflow"]
+known-first-party = ["common", "silver_transform", "prepare_landing"]

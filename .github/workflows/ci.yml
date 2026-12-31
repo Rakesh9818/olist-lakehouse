@@ -1,0 +1,27 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      LANDING_DIR: ${{ github.workspace }}/ci_data/landing
+      LAKE_DIR: ${{ github.workspace }}/ci_data/lake
+      SPARK_LOCAL_IP: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "pyspark==3.5.5" "duckdb==2.0.1" "dbt-core~=1.9.0" "dbt-duckdb~=1.9.0" pytest ruff
+      - run: ruff check .
+      - run: pytest -q
+      # Full pipeline on a small synthetic dataset in the Olist format (includes a bad order, duplicate
+      # review ids and a simulated seller move, so quarantine and SCD Type 2 are tested on every push).
+      - run: python scripts/make_sample_data.py --out ci_data/olist --days 5
+      - run: python scripts/prepare_landing.py ci_data/olist --out ci_data/landing --end 2018-01-05 --days 5 --seller-moves 0.25
+      - run: mkdir -p ci_data/lake && python scripts/run_pipeline.py

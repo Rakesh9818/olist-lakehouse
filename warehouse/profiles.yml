@@ -1,0 +1,9 @@
+lakehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('LAKE_DIR', '../data/lake') }}/warehouse.duckdb"
+      threads: 1
+      settings:
+        TimeZone: UTC
